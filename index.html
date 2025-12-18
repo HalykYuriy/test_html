@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестирование Frontend Developer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,.2);
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .option {
+            margin: 12px 0;
+        }
+
+        .option label {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option label:hover:not(.disabled) {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option input[type="radio"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .option label.disabled {
+            cursor: not-allowed;
+        }
+
+        .option label:has(input:checked):not(.correct):not(.wrong) {
+            background: #e6eeff;
+            border-color: #667eea;
+        }
+
+        .option label.correct {
+            background: #f0fff4;
+            border-color: #48bb78;
+            border-width: 3px;
+        }
+
+        .option label.wrong {
+            background: #fff5f5;
+            border-color: #f56565;
+            border-width: 3px;
+        }
+
+        .answer-indicator {
+            margin-left: auto;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .answer-indicator.correct {
+            color: #48bb78;
+        }
+
+        .answer-indicator.wrong {
+            color: #f56565;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .result-percentage {
+            font-size: 24px;
+            color: #718096;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .stat-correct .stat-value { color: #48bb78; }
+        .stat-wrong .stat-value { color: #f56565; }
+        .stat-total .stat-value { color: #667eea; }
+
+        .answer-review {
+            margin-top: 30px;
+        }
+
+        .answer-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e2e8f0;
+        }
+
+        .answer-item.correct {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .answer-item.wrong {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .answer-question {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .answer-details {
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .answer-details span {
+            display: inline-block;
+            margin-right: 20px;
+            margin-top: 5px;
+        }
+
+        .correct-badge {
+            color: #48bb78;
+            font-weight: 600;
+        }
+
+        .wrong-badge {
+            color: #f56565;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            color: #718096;
+            padding: 40px;
+        }
+
+        .feedback-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback-message.correct {
+            background: #f0fff4;
+            color: #22543d;
+            border: 2px solid #48bb78;
+        }
+
+        .feedback-message.wrong {
+            background: #fff5f5;
+            color: #742a2a;
+            border: 2px solid #f56565;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🎯 Тестирование Frontend Developer</h1>
+    </div>
+
+    <div class="card">
+        <div id="content" class="loading">
+            <p>⏳ Загрузка теста…</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let questions = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let answers = [];
+    let answerSubmitted = false;
+
+    fetch('./SA_Frontend_25P.json')
+        .then(res => res.json())
+        .then(data => {
+            // Загружаем все вопросы из всех уровней и тем
+            Object.values(data.levels).forEach(level => {
+                level.themes.forEach(theme => {
+                    theme.questions.forEach(q => {
+                        questions.push(q);
+                    });
+                });
+            });
+
+            if (questions.length > 0) {
+                renderQuestion();
+            } else {
+                document.getElementById('content').innerHTML = '<p class="loading">❌ Вопросы не найдены</p>';
+            }
+        })
+        .catch(err => {
+            document.getElementById('content').innerHTML = '<p class="loading">❌ Ошибка загрузки: ' + err.message + '</p>';
+        });
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        const progress = ((currentIndex) / questions.length) * 100;
+        answerSubmitted = false;
+
+        document.getElementById('content').innerHTML = `
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${progress}%"></div>
+            </div>
+
+            <div class="question-number">Вопрос ${currentIndex + 1} из ${questions.length}</div>
+            <div class="question-text">${q.question}</div>
+
+            <div class="options" id="options">
+                ${[1, 2, 3, 4].map(i => `
+                    <div class="option">
+                        <label>
+                            <input type="radio" name="answer" value="${i}" onchange="checkAnswer()">
+                            <span>${q['var_' + i]}</span>
+                        </label>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div id="feedback"></div>
+
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+                ${currentIndex < questions.length - 1 ? 'Следующий вопрос →' : 'Завершить тест'}
+            </button>
+        `;
+    }
+
+    function checkAnswer() {
+        if (answerSubmitted) return;
+
+        const selected = document.querySelector('input[name="answer"]:checked');
+        if (!selected) return;
+
+        answerSubmitted = true;
+        const answer = Number(selected.value);
+        const correct = questions[currentIndex].correct_position;
+        const isCorrect = answer === correct;
+
+        // Отключаем все радиокнопки
+        document.querySelectorAll('input[name="answer"]').forEach(input => {
+            input.disabled = true;
+            input.parentElement.classList.add('disabled');
+        });
+
+        // Подсвечиваем выбранный ответ и правильный ответ
+        document.querySelectorAll('.option label').forEach((label, index) => {
+            const optionNumber = index + 1;
+
+            if (optionNumber === answer) {
+                // Выбранный ответ
+                if (isCorrect) {
+                    label.classList.add('correct');
+                    label.innerHTML += '<span class="answer-indicator correct">✓ Верно</span>';
+                } else {
+                    label.classList.add('wrong');
+                    label.innerHTML += '<span class="answer-indicator wrong">✗ Неверно</span>';
+                }
+            }
+
+            if (optionNumber === correct && !isCorrect) {
+                // Показываем правильный ответ, если пользователь ошибся
+                label.classList.add('correct');
+                label.innerHTML += '<span class="answer-indicator correct">✓ Правильный ответ</span>';
+            }
+        });
+
+        // Показываем сообщение с результатом
+        const feedback = document.getElementById('feedback');
+        const q = questions[currentIndex];
+
+        if (isCorrect) {
+            feedback.innerHTML = `
+                <div class="feedback-message correct">
+                    <strong>✓ Правильно!</strong><br>
+                    Ваш ответ: ${q['var_' + answer]}
+                </div>
+            `;
+            correctCount++;
+        } else {
+            feedback.innerHTML = `
+                <div class="feedback-message wrong">
+                    <strong>✗ Неправильно</strong><br>
+                    Ваш ответ: ${q['var_' + answer]}<br><br>
+                    <strong>Правильный ответ:</strong> ${q['var_' + correct]}
+                </div>
+            `;
+            wrongCount++;
+        }
+
+        // Сохраняем ответ
+        answers.push({
+            question: q.question,
+            selected: answer,
+            correct: correct,
+            isCorrect: isCorrect
+        });
+
+        // Активируем кнопку "Следующий вопрос"
+        document.getElementById('nextBtn').disabled = false;
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+
+        if (currentIndex < questions.length) {
+            renderQuestion();
+        } else {
+            renderResult();
+        }
+    }
+
+    function renderResult() {
+        const percentage = Math.round((correctCount / questions.length) * 100);
+
+        let resultEmoji = '🎉';
+        let resultText = 'Отлично!';
+
+        if (percentage < 50) {
+            resultEmoji = '📚';
+            resultText = 'Есть над чем поработать';
+        } else if (percentage < 70) {
+            resultEmoji = '👍';
+            resultText = 'Хороший результат!';
+        } else if (percentage < 90) {
+            resultEmoji = '🌟';
+            resultText = 'Отличный результат!';
+        }
+
+        let html = `
+            <div class="result-header">
+                <div style="font-size: 64px; margin-bottom: 10px;">${resultEmoji}</div>
+                <h2>${resultText}</h2>
+                <div class="result-score">${correctCount} / ${questions.length}</div>
+                <div class="result-percentage">${percentage}% правильных ответов</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card stat-correct">
+                    <div class="stat-value">✓ ${correctCount}</div>
+                    <div class="stat-label">Правильно</div>
+                </div>
+                <div class="stat-card stat-wrong">
+                    <div class="stat-value">✗ ${wrongCount}</div>
+                    <div class="stat-label">Неправильно</div>
+                </div>
+                <div class="stat-card stat-total">
+                    <div class="stat-value">${questions.length}</div>
+                    <div class="stat-label">Всего вопросов</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #2d3748;">📋 Детальный разбор ответов</h3>
+            <div class="answer-review">
+        `;
+
+        answers.forEach((a, i) => {
+            const q = questions[i];
+            html += `
+                <div class="answer-item ${a.isCorrect ? 'correct' : 'wrong'}">
+                    <div class="answer-question">
+                        ${i + 1}. ${a.question}
+                    </div>
+                    <div class="answer-details">
+                        <span>
+                            ${a.isCorrect ? '✓' : '✗'} Ваш ответ:
+                            <strong class="${a.isCorrect ? 'correct-badge' : 'wrong-badge'}">
+                                ${q['var_' + a.selected]}
+                            </strong>
+                        </span>
+                        ${!a.isCorrect ? `
+                            <br><span>
+                                ✓ Правильный ответ:
+                                <strong class="correct-badge">
+                                    ${q['var_' + a.correct]}
+                                </strong>
+                            </span>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `
+            </div>
+            <button class="btn btn-primary" onclick="location.reload()" style="margin-top: 20px;">
+                🔄 Пройти тест заново
+            </button>
+        `;
+
+        document.getElementById('content').innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
